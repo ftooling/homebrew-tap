@@ -1,0 +1,44 @@
+name: Update formula
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update formula
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+
+      - name: Update formula from latest release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/update-formula.sh
+
+      - name: Commit and push formula update
+        shell: bash
+        run: |
+          if git diff --quiet -- Formula/fcode.rb; then
+            echo "Formula is already up to date"
+            exit 0
+          fi
+          version="$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/fcode.rb | head -n 1)"
+          git config user.name "Furkan Köykıran"
+          git config user.email "furkankoykiran@gmail.com"
+          git add Formula/fcode.rb
+          git commit -m "chore(formula): update fcode to ${version}"
+          git push

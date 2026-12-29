@@ -36,7 +36,7 @@ jobs:
             echo "Formula is already up to date"
             exit 0
           fi
-          version="$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/fcode.rb | head -n 1)"
+          version="$(sed -n 's|.*/releases/download/v\([^/]*\)/fcode-v.*|\1|p' Formula/fcode.rb | head -n 1)"
           git config user.name "Furkan Köykıran"
           git config user.email "furkankoykiran@gmail.com"
           git add Formula/fcode.rb

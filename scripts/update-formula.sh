@@ -65,32 +65,35 @@ if missing:
 
 formula = pathlib.Path(formula_path)
 lines = formula.read_text().splitlines(keepends=True)
-version_changed = False
 pending = None
 seen = set()
 for index, line in enumerate(lines):
-    if re.fullmatch(r'  version "[^"]+"\n', line):
-        lines[index] = f'  version "{version}"\n'
-        version_changed = True
-        continue
-    if '    url "' in line:
+    if 'url "https://github.com/' in line and '/releases/download/' in line:
+        matched = None
         for suffix, name in assets.items():
-            if f"/fcode-v#{{version}}-{suffix}.tar.gz\"" in line:
-                pending = (suffix, name)
+            pattern = re.compile(
+                r'(releases/download/)v[^/"\']+(/fcode-v)[^/"\']+(-' + re.escape(suffix) + r'\.tar\.gz")'
+            )
+            if pattern.search(line):
+                matched = (suffix, name, pattern)
                 break
+        if matched is not None:
+            suffix, name, pattern = matched
+            lines[index] = pattern.sub(
+                rf"\g<1>v{version}\g<2>{version}\g<3>", line
+            )
+            pending = (suffix, name)
         continue
-    if pending is not None and '    sha256 "' in line:
+    if pending is not None and 'sha256 "' in line:
         suffix, name = pending
         indent = line[: len(line) - len(line.lstrip())]
         lines[index] = f'{indent}sha256 "{digests[name]}"\n'
         seen.add(suffix)
         pending = None
 
-if not version_changed:
-    raise SystemExit("could not find the version line in Formula/fcode.rb")
 missing_blocks = [suffix for suffix in suffixes if suffix not in seen]
 if missing_blocks:
-    raise SystemExit("could not update sha256 for: " + ", ".join(missing_blocks))
+    raise SystemExit("could not update formula block(s): " + ", ".join(missing_blocks))
 
 formula.write_text("".join(lines))
 print(f"updated Formula/fcode.rb to {version}")

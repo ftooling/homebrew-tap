@@ -50,6 +50,10 @@ jobs:
           mkdir -p "$(dirname "$tap_dir")"
           ln -sfn "$GITHUB_WORKSPACE" "$tap_dir"
 
+      - name: Trust local tap
+        shell: bash
+        run: brew trust ftooling/tap
+
       - name: Style
         shell: bash
         run: brew style Formula/fcode.rb

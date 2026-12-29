@@ -33,14 +33,14 @@ jobs:
         shell: bash
         run: |
           if ! command -v brew >/dev/null 2>&1; then
-            if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
-              eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-            else
+            if [ ! -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
               NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-              eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
             fi
+            echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           fi
           echo "HOMEBREW_NO_AUTO_UPDATE=1" >> "$GITHUB_ENV"
+          echo "HOMEBREW_NO_INSTALL_CLEANUP=1" >> "$GITHUB_ENV"
           brew --version
 
       - name: Link local tap

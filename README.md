@@ -1,5 +1,5 @@
 # Homebrew tap for fcode
-Official Homebrew tap for [fcode](https://github.com/ftooling/fcode).
+Official Homebrew tap for [fcode](https://ftooling.dev/fcode/).
 
 ## Install
 ```bash
